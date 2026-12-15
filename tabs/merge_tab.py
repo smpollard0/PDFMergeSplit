@@ -93,17 +93,27 @@ class MergeTab(QWidget):
       filePath += ".pdf"
 
     # Begin merging PDFs
-    try:
-      with pypdf.PdfWriter() as merger:
+    with pypdf.PdfWriter() as merger:
+      # Catching exceptions while merging and saving
+      try:
         # Loop over the rows in the list widget and give their text to the merger
         for i in range(self.listWidget.count()):
-          merger.append(self.listWidget.item(i).text())
-
+          # Catching exceptions for accessing listed pdfs
+          try:
+            currentFile = self.listWidget.item(i).text()
+            merger.append(currentFile)
+          except (pypdf.errors.PdfReadError, OSError) as e:
+            QMessageBox.critical(self,"Reading PDF Failed",f"{currentFile} could not be read. {e}")
+            return
         merger.write(filePath)
-    except Exception as e:
-      QMessageBox.critical(self,"MERGING FAILED",f"Merging failed and threw exception: {e}")
-      return
+      except OSError as e:
+        QMessageBox.critical(self,"Saving PDF Failed",f"Couldn't save to {filePath}: {e}")
+        return
+      except Exception as e:
+        QMessageBox.critical(self,"Merging Failed",f"Something unexpected happened and threw an exception: {e}")
+        return
 
+    # Finally show success dialog
     QMessageBox.information(self, "Success", f"Successfully wrote {filePath}")
 
   def deleteEntry(self):
