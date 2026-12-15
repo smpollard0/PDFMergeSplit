@@ -50,17 +50,25 @@ class MergeTab(QWidget):
     for name in fileNames:
       self.listWidget.addItem(name)
 
-  # EDIT: need to include error checking if there's nothing in the list
   def moveUp(self):
-    row = self.listWidget.row(self.listWidget.selectedItems()[0])
+    # Checks to see if there's anything selected
+    selected = self.listWidget.selectedItems()
+    if not selected:
+      return
+
+    row = self.listWidget.row(selected[0])
     if row > 0:
       item = self.listWidget.takeItem(row)
       self.listWidget.insertItem(row - 1, item)
       self.listWidget.setCurrentRow(row - 1)
 
-  # EDIT: need to include error checking if there's nothing in the list
   def moveDown(self):
-    row = self.listWidget.row(self.listWidget.selectedItems()[0])
+    # Checks to see if there's anything selected
+    selected = self.listWidget.selectedItems()
+    if not selected:
+      return
+
+    row = self.listWidget.row(selected[0])
     if row < self.listWidget.count()-1:
       item = self.listWidget.takeItem(row)
       self.listWidget.insertItem(row + 1, item)
@@ -70,22 +78,33 @@ class MergeTab(QWidget):
     if self.listWidget.count() == 0:
       QMessageBox.warning(self, "Warning", "No PDFs selected")
       return
-    
-    with pypdf.PdfWriter() as merger:
-      # Loop over the rows in the list widget and give their text to the merger
-      for i in range(self.listWidget.count()):
-        merger.append(self.listWidget.item(i).text())
 
-      # Should probably make a directory to hold merged pdfs so the user
-      # knows where the file is
-      merger.write("merged-pdf.pdf")
+    # Prompt user with save location
+    filePath,_ = QFileDialog.getSaveFileName(self,filter="PDFs (*.pdf)")
 
-    msg = QMessageBox()
-    msg.setIcon(QMessageBox.Information)
-    msg.setText("Merged PDF created merged-pdf.pdf")
-    msg.setWindowTitle("Success")
-    msg.setStandardButtons(QMessageBox.Ok)
-    msg.exec_()
+    # Check if the user canceled the prompt
+    if filePath == "":
+      return
+
+    # Check how the file path ends
+    # NOTE: Has the possibility of overwriting "filename.pdf" if user inputs
+    # "filename"
+    if not filePath.lower().endswith(".pdf"):
+      filePath += ".pdf"
+
+    # Begin merging PDFs
+    try:
+      with pypdf.PdfWriter() as merger:
+        # Loop over the rows in the list widget and give their text to the merger
+        for i in range(self.listWidget.count()):
+          merger.append(self.listWidget.item(i).text())
+
+        merger.write(filePath)
+    except Exception as e:
+      QMessageBox.critical(self,"MERGING FAILED",f"Merging failed and threw exception: {e}")
+      return
+
+    QMessageBox.information(self, "Success", f"Successfully wrote {filePath}")
 
   def deleteEntry(self):
     selectedItems = self.listWidget.selectedItems()
