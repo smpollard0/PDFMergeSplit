@@ -30,7 +30,7 @@ class RotateTab(QWidget):
     self.radioBtn270 = QRadioButton("270")
 
     # Button group for button management
-    self.buttonGroup = QButtonGroup()
+    self.buttonGroup = QButtonGroup(self)
     self.buttonGroup.addButton(self.radioBtn90, id=90)
     self.buttonGroup.addButton(self.radioBtn180, id=180)
     self.buttonGroup.addButton(self.radioBtn270, id=270)
@@ -63,6 +63,14 @@ class RotateTab(QWidget):
       QMessageBox.warning(self, "Warning", "No PDFs selected")
       return
 
+    # Set rotation angle based on which button is checked
+    rotationAngle = self.buttonGroup.checkedId()
+    print(rotationAngle)
+
+    if rotationAngle == -1:
+      QMessageBox.warning(self, "Warning", "No Angle Selected")
+      return
+
     # Prompt user with save location 
     '''
     have an option to rotate and merge all into a single pdf or 
@@ -80,9 +88,6 @@ class RotateTab(QWidget):
     if not filePath.lower().endswith(".pdf"):
       filePath += ".pdf"
 
-    # Set rotation angle based on which button is checked
-    rotationAngle = self.buttonGroup.checkedId()
-
     # Let's first just work on merging all the pdfs into one and rotating
     # Iterate through list of rows in the listWidget
     with pypdf.PdfWriter() as writer:
@@ -91,9 +96,8 @@ class RotateTab(QWidget):
         reader = pypdf.PdfReader(currentFile)
 
         # Iterate through each page of the pdf and rotate them
-        for (j,page) in enumerate(reader.pages):
-          writer.add_page(page) 
-          writer.pages[j].rotate(rotationAngle)
+        for page in reader.pages:
+          writer.add_page(page.rotate(rotationAngle)) 
       
       writer.write(filePath)
 
