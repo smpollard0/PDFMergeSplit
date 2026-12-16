@@ -6,7 +6,7 @@ from PyQt5.QtWidgets import *
 class RotateTab(QWidget):
   def __init__(self, parent=None):
     super().__init__(parent)
-    self.fileNames = []
+    self.rotateAngle = 0.0
     self.setupUI()
 
   def setupUI(self):
@@ -18,8 +18,25 @@ class RotateTab(QWidget):
     # Lists files selected
     self.listWidget = QListWidget()
     rotateLayout.addWidget(self.listWidget)
+    
 
-    # Split PDF button
+    # A widget to hold radio buttons for how much to rotate the pages
+    # Main widget for whole thing
+    anglesWidget = QWidget()
+    anglesLayout = QVBoxLayout(anglesWidget) #vertical box layout for instructions on top of buttons
+    anglesLayout.addWidget(QLabel("Clockwise Rotation angle"))
+    anglesSubLayout = QHBoxLayout() # horizontal box layout for buttons
+    anglesLayout.addLayout(anglesSubLayout)
+    self.radioBtn90 = QRadioButton("90")
+    self.radioBtn180 = QRadioButton("180")
+    self.radioBtn270 = QRadioButton("270")
+    anglesSubLayout.addWidget(self.radioBtn90)
+    anglesSubLayout.addWidget(self.radioBtn180)
+    anglesSubLayout.addWidget(self.radioBtn270)
+    anglesSubLayout.setContentsMargins(0, 0, 0, 0) # Remove extra margins
+    rotateLayout.addWidget(anglesWidget)
+
+    # Rotate PDF button
     self.splitBtn = QPushButton("Rotate PDF(s)")
     self.splitBtn.clicked.connect(self.rotatePDFs)
     rotateLayout.addWidget(self.splitBtn)
@@ -40,13 +57,43 @@ class RotateTab(QWidget):
       QMessageBox.warning(self, "Warning", "No PDFs selected")
       return
 
-    # Prompt user with save location
+    # Prompt user with save location 
+    '''
+    have an option to rotate and merge all into a single pdf or 
+    rotate and keep separate
+    '''
     filePath,_ = QFileDialog.getSaveFileName(self,filter="PDFs (*.pdf)")
 
     # Check if the user canceled the prompt
     if filePath == "":
       return
 
+    # Check how the file path ends
+    # NOTE: Has the possibility of overwriting "filename.pdf" if user inputs
+    # "filename"
+    if not filePath.lower().endswith(".pdf"):
+      filePath += ".pdf"
+
+    # Check which rotation button is selected
+    if self.radioBtn90.isChecked():
+      self.rotateAngle = 90.0
+    elif self.radioBtn180.isChecked():
+          self.rotateAngle = 180.0
+    elif self.radioBtn270.isChecked():
+          self.rotateAngle = 270.0
+    else:
+      QMessageBox.warning(self, "Warning", "No Angle Selected")
+      return
+
     # Iterate through list of rows in the listWidget
     for i in range(self.listWidget.count()):
-      self.listWidget.item(i)
+      currentFile = self.listWidget.item(i).text() # gets text from object
+      reader = pypdf.PdfReader(currentFile)
+
+      with pypdf.PdfWriter() as writer:
+        # Iterate through each page of the pdf and rotate them
+        for (j,page) in enumerate(reader.pages):
+          writer.add_page(page) 
+          writer.pages[j].rotate(self.rotateAngle)
+
+
