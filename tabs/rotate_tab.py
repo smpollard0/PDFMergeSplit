@@ -6,7 +6,6 @@ from PyQt5.QtWidgets import *
 class RotateTab(QWidget):
   def __init__(self, parent=None):
     super().__init__(parent)
-    self.rotateAngle = 0.0
     self.setupUI()
 
   def setupUI(self):
@@ -25,15 +24,22 @@ class RotateTab(QWidget):
     anglesWidget = QWidget()
     anglesLayout = QVBoxLayout(anglesWidget) #vertical box layout for instructions on top of buttons
     anglesLayout.addWidget(QLabel("Clockwise Rotation angle"))
-    anglesSubLayout = QHBoxLayout() # horizontal box layout for buttons
-    anglesLayout.addLayout(anglesSubLayout)
+    anglesSubLayout = QHBoxLayout()
     self.radioBtn90 = QRadioButton("90")
     self.radioBtn180 = QRadioButton("180")
     self.radioBtn270 = QRadioButton("270")
+
+    # Button group for button management
+    self.buttonGroup = QButtonGroup()
+    self.buttonGroup.addButton(self.radioBtn90, id=90)
+    self.buttonGroup.addButton(self.radioBtn180, id=180)
+    self.buttonGroup.addButton(self.radioBtn270, id=270)
+    
     anglesSubLayout.addWidget(self.radioBtn90)
     anglesSubLayout.addWidget(self.radioBtn180)
     anglesSubLayout.addWidget(self.radioBtn270)
-    anglesSubLayout.setContentsMargins(0, 0, 0, 0) # Remove extra margins
+    anglesLayout.addLayout(anglesSubLayout)
+    anglesLayout.setContentsMargins(0, 0, 0, 0) # Remove extra margins
     rotateLayout.addWidget(anglesWidget)
 
     # Rotate PDF button
@@ -74,26 +80,21 @@ class RotateTab(QWidget):
     if not filePath.lower().endswith(".pdf"):
       filePath += ".pdf"
 
-    # Check which rotation button is selected
-    if self.radioBtn90.isChecked():
-      self.rotateAngle = 90.0
-    elif self.radioBtn180.isChecked():
-          self.rotateAngle = 180.0
-    elif self.radioBtn270.isChecked():
-          self.rotateAngle = 270.0
-    else:
-      QMessageBox.warning(self, "Warning", "No Angle Selected")
-      return
+    # Set rotation angle based on which button is checked
+    rotationAngle = self.buttonGroup.checkedId()
 
+    # Let's first just work on merging all the pdfs into one and rotating
     # Iterate through list of rows in the listWidget
-    for i in range(self.listWidget.count()):
-      currentFile = self.listWidget.item(i).text() # gets text from object
-      reader = pypdf.PdfReader(currentFile)
+    with pypdf.PdfWriter() as writer:
+      for i in range(self.listWidget.count()):
+        currentFile = self.listWidget.item(i).text() # gets text from object
+        reader = pypdf.PdfReader(currentFile)
 
-      with pypdf.PdfWriter() as writer:
         # Iterate through each page of the pdf and rotate them
         for (j,page) in enumerate(reader.pages):
           writer.add_page(page) 
-          writer.pages[j].rotate(self.rotateAngle)
+          writer.pages[j].rotate(rotationAngle)
+      
+      writer.write(filePath)
 
-
+    QMessageBox.information(self, "Success", f"Successfully wrote {filePath}")
