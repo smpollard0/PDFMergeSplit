@@ -114,7 +114,6 @@ class SplitTab(QWidget):
     msg.setStandardButtons(QMessageBox.Ok)
     msg.exec_()
 
-
   # This function returns a list of tuples which represent all of the ranges
   # of pages to extract from the provded PDF
   def parseTextField(self):

@@ -1,5 +1,5 @@
 import pypdf
-from PyQt5.QtCore import *
+from PyQt5.QtCore import * # probably shoudl fix these imports at some point
 from PyQt5.QtGui import *
 from PyQt5.QtWidgets import *
 
@@ -10,9 +10,9 @@ class MergeTab(QWidget):
 
   def setupUI(self):
     mergeLayout = QVBoxLayout(self)
-    self.btn = QPushButton("Select Files") # Creates the button
-    self.btn.clicked.connect(self.getFile) # Assigns logic to button
-    mergeLayout.addWidget(self.btn) # Adds the button to the layout
+    self.selectBtn = QPushButton("Select Files") # Creates the button
+    self.selectBtn.clicked.connect(self.getFile) # Assigns logic to button
+    mergeLayout.addWidget(self.selectBtn) # Adds the button to the layout
 
     # Inner layout
     innerLayout = QHBoxLayout()

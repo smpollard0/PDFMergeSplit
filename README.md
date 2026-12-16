@@ -1,5 +1,5 @@
 # PDFMergeSplit
-Desktop application for merging and splitting PDF documents with a graphical interface.
+Desktop application for merging, splitting, and rotating PDF documents with a graphical interface.
 
 ## Features
 
@@ -11,10 +11,8 @@ Desktop application for merging and splitting PDF documents with a graphical int
   - Extract specific page ranges (e.g., 1-3,5,7-9)
   - Option to create individual PDFs for each page
 
-- **User-Friendly Interface**:
-  - Tab-based navigation
-  - Drag-and-drop file selection
-  - Visual feedback for operations
+- **Rotate PDFs**
+  - Rotate PDFs in multiples of 90 degrees
 
 ## Technologies Used
 
